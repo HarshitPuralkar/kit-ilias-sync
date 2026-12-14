@@ -15,7 +15,7 @@ def test_plan_and_apply(tmp_path, course):
     write(staging, "Vorlesung/Vorlesung 7.pdf", b"lec7")
     write(staging, "Übungen/Blatt 1/Lösung.pdf", b"sol1")
     write(staging, "Literatur/paper.pdf", b"paper")
-    # What Harshit already has, renamed by hand
+    # What the student already has, renamed by hand
     write(mine, "Lec_03_Shortest_Path_Algorithms.pdf", b"lec3")
     write(mine, "Exercises/Exercise_Sheet_01_Solutions.pdf", b"sol1")
     write(mine, "my notes.txt", b"notes")

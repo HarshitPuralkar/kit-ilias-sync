@@ -62,7 +62,7 @@ REAL = {
     ("Robotics I", "Exercises/Lecture Content/Exercise (slides)/Robotics-I-Exercise-01 - Mathematical-Foundations_annotated.pdf"): "Exercises/Exercise_01_Mathematical_Foundations_Annotated.pdf",
     ("IT Security", "Lectures/Lectures/Lecture 06: Hash-Based Signatures.pdf"): "Lectures/Lec_06_Hash_Based_Signatures.pdf",
     ("IT Security", "Exercises/Exercises/Exercise 4 Solutions.pdf"): "Exercises/Exercise_Sheet_04_Solutions.pdf",
-    ("IT Security", "Exercises/Old Exam Questions Prof. Dr. Müller-Quade/Excerpt Main Exam 24-25 Solutions.pdf"): "Exercises/Excerpt_Main_Exam_24-25_Solutions.pdf",
+    ("IT Security", "Exercises/Old Exam Questions/Excerpt Main Exam 24-25 Solutions.pdf"): "Exercises/Excerpt_Main_Exam_24-25_Solutions.pdf",
     ("Geometric Deep Learning", "Exercises/Exercise Sheets/Geometric_Deep_Learning_2026_Exercise_Sheet_3.pdf"): "Exercises/Exercise_Sheet_03.pdf",
     ("Geometric Deep Learning", "Lectures/Lecture Slides/Geometric Deep Learning - 3 Fundamentals of Deep Learning II - Copy.pdf"): "Lectures/Lec_03_Fundamentals_of_Deep_Learning_II.pdf",
     ("Algorithms II", "Exercises/Exercises/Sample Solutions/loesung_03.pdf"): "Exercises/Exercise_Sheet_03_Solutions.pdf",

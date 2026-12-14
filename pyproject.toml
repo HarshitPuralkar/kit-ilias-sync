@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "ilias-sync"
 version = "0.1.0"
 description = "Keep a local copy of your KIT ILIAS lecture slides and exercise sheets, sorted and up to date."
+authors = [{ name = "Harshit Puralkar" }]
+keywords = ["kit", "ilias", "pferd", "sync", "macos", "launchd", "totp"]
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -18,6 +20,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/HarshitPuralkar/kit-ilias-sync"
 
 [project.scripts]
 ilias-sync = "ilias_sync.cli:main"
