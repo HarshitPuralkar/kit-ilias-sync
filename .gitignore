@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# Personal config and state never go in git
+config.toml
+*.sqlite
+.cookies
+.report

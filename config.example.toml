@@ -1,0 +1,60 @@
+# ilias-sync configuration. Copy to ~/.ilias-sync/config.toml and fill in `username`.
+# `ilias-sync discover --write` fills in each course's `id` from your ILIAS dashboard.
+
+# The folder that holds one folder per course.
+root = "~/Desktop/KIT/Study Material"
+
+# Your KIT account (u-abbreviation, without @kit.edu). The password and the 2FA secret
+# are never stored here: `ilias-sync setup` puts them in the macOS Keychain.
+username = "uxxxx"
+
+# Show a macOS notification when new files arrive or a run fails.
+notify = true
+
+[schedule]
+# Local time. All three are outside the Winter 2026/27 lecture slots.
+times = ["07:40", "13:20", "20:50"]
+# Each run starts up to this many minutes late, to spread load on ILIAS.
+jitter_minutes = 15
+
+# Optional: change what counts as lecture or exercise material for every course.
+# lecture_keywords  = ["vorlesung", "folien", "skript", "lecture", "slides", "handout"]
+# exercise_keywords = ["übung", "uebung", "blatt", "tutorium", "lösung", "solution", "exercise", "aufgabe", "sheet"]
+
+# One [[course]] per course.
+#   name   folder name under `root`
+#   title  part of the course's ILIAS title, used by `discover` to find its id
+#   id     ILIAS ref id (the number in crs_<id> in the course's permanent link)
+#   extra_rules  optional PFERD transform rules tried before the built-in ones, e.g.
+#                extra_rules = """
+#                Organisatorisches --> !
+#                "Zusatzmaterial/Folien" --> Lectures
+#                """
+
+[[course]]
+name = "Algorithms II"
+title = "Algorithms II"
+
+[[course]]
+name = "AI & IT-Security"
+title = "Artificial Intelligence & IT-Security"
+
+[[course]]
+name = "Robotics I"
+title = "Robotics I"
+
+[[course]]
+name = "IT Security"
+title = "IT Security"
+
+[[course]]
+name = "Reinforcement Learning"
+title = "Reinforcement Learning"
+
+[[course]]
+name = "Geometric Deep Learning"
+title = "Geometric Deep Learning"
+
+[[course]]
+name = "Autonomous Robot Perception"
+title = "Autonomous Learning for Intelligent Robot Perception"
