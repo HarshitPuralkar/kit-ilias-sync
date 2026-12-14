@@ -50,13 +50,18 @@ def cmd_setup(args) -> int:
         print("Password saved to the Keychain.")
     if not auth.load_totp_secret(cfg.username) or _yes("A TOTP secret is already stored. Replace it?", False):
         print("Paste the TOTP setup key from KIT's token page (the text under the QR code).")
+        print("Press Enter without a key if your KIT account has no 2FA token.")
         while True:
+            key = getpass.getpass("TOTP setup key: ").strip()
+            if not key:
+                print("No TOTP key stored. Logins that ask for a 2FA code will fail until you add one.")
+                break
             try:
-                auth.save_totp_secret(cfg.username, getpass.getpass("TOTP setup key: "))
+                auth.save_totp_secret(cfg.username, key)
+                print("TOTP secret saved to the Keychain.")
                 break
             except ValueError as e:
                 print(e)
-        print("TOTP secret saved to the Keychain.")
     print("\nNext: `ilias-sync discover` to find your courses on ILIAS.")
     return 0
 
