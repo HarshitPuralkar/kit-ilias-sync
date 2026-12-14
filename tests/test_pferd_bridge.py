@@ -57,3 +57,19 @@ def test_pferd_loads_our_authenticators_and_crawlers(tmp_path):
     assert isinstance(p._authenticators[pferd_bridge.TFA_AUTH], TotpKeychainAuthenticator)
     assert isinstance(p._crawlers["crawl:discover"], pferd_bridge.DiscoverCrawler)
     assert set(p._crawlers) == {"crawl:a", "crawl:discover"}
+
+
+def test_courses_in_html_handles_link_shapes():
+    html = """
+    <a href="https://ilias.studium.kit.edu/goto.php/crs/2424079"><img alt=""></a>
+    <a href="https://ilias.studium.kit.edu/goto.php/crs/2424079">Algorithms II (Vorlesung)</a>
+    <a href="goto.php?target=crs_555&client_id=produktiv">Robotics I - Introduction to Robotics</a>
+    <a href="/goto_produktiv_crs_777.html">Reinforcement Learning</a>
+    <a href="ilias.php?baseClass=ilrepositorygui&ref_id=1">Magazin</a>
+    """
+    found = pferd_bridge.courses_in_html(html)
+    assert [(c.title, c.id) for c in found] == [
+        ("Algorithms II (Vorlesung)", 2424079),
+        ("Reinforcement Learning", 777),
+        ("Robotics I - Introduction to Robotics", 555),
+    ]

@@ -5,13 +5,14 @@ We never write a pferd.cfg: the PFERD config is built in memory for each run.
 
 import asyncio
 import logging
+import re
 from configparser import ConfigParser
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
+from bs4 import BeautifulSoup
 from PFERD.config import Config as PferdConfig
 from PFERD.crawl import CRAWLERS
-from PFERD.crawl.ilias.kit_ilias_html import IliasElementType, IliasPage
 from PFERD.crawl.ilias.kit_ilias_web_crawler import KitIliasWebCrawler, KitIliasWebCrawlerSection
 from PFERD.logging import log as pferd_log
 from PFERD.pferd import Pferd
@@ -132,21 +133,50 @@ class DashboardCourse:
     id: int
 
 
+# ILIAS writes course links in several shapes, depending on version and page.
+_COURSE_HREF = re.compile(r"(?:goto\.php/crs/|target=crs_|goto_[^/]*?_crs_|/crs/)(\d+)")
+MEMBERSHIP_URL = "https://ilias.studium.kit.edu/ilias.php?baseClass=ilmembershipoverviewgui"
+
+
+def courses_in_html(html: str) -> list[DashboardCourse]:
+    """Every course link on a page, by its id. Titles are the link texts."""
+    soup = BeautifulSoup(html, "html.parser")
+    found: dict[int, str] = {}
+    for a in soup.find_all("a", href=True):
+        m = _COURSE_HREF.search(a["href"])
+        title = " ".join(a.get_text(" ", strip=True).split())
+        if not m or not title:
+            continue
+        cid = int(m.group(1))
+        # Keep the longest text seen for a course (icons and "open" links have short ones).
+        if len(title) > len(found.get(cid, "")):
+            found[cid] = title
+    return [DashboardCourse(t, i) for i, t in sorted(found.items(), key=lambda kv: kv[1].casefold())]
+
+
 class DiscoverCrawler(KitIliasWebCrawler):
-    """Logs in, reads the dashboard's course list, and downloads nothing."""
+    """Logs in, reads the course lists (dashboard and "My courses"), downloads nothing.
+
+    The raw pages are saved next to the cookies (discover/*.html) so a layout change can
+    be diagnosed without another login.
+    """
 
     found: list[DashboardCourse]
 
     async def _run(self) -> None:
-        soup = await self._get_page(DASHBOARD_URL, root_page_allowed=True)
-        self.found = []
-        for element in IliasPage(soup, None).get_child_elements():
-            if element.type != IliasElementType.COURSE:
-                continue
+        merged: dict[int, str] = {}
+        for label, url in (("dashboard", DASHBOARD_URL), ("membership", MEMBERSHIP_URL)):
             try:
-                self.found.append(DashboardCourse(element.name, int(element.id())))
-            except ValueError:
-                log.warning("could not read the id of %r (%s)", element.name, element.url)
+                soup = await self._get_page(url, root_page_allowed=True)
+            except Exception as e:  # one page failing should not hide the other
+                log.warning("could not open the %s page: %s", label, e)
+                continue
+            html = str(soup.soup)
+            (self._output_dir.resolve(PurePath(f"{label}.html"))).write_text(html, encoding="utf-8")
+            for c in courses_in_html(html):
+                if len(c.title) > len(merged.get(c.id, "")):
+                    merged[c.id] = c.title
+        self.found = [DashboardCourse(t, i) for i, t in sorted(merged.items(), key=lambda kv: kv[1].casefold())]
 
 
 def discover_courses(cfg: Config, cookie_dir: Path, *, verbose: bool = False) -> list[DashboardCourse]:
