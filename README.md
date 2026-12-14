@@ -52,19 +52,25 @@ mkdir -p ~/.ilias-sync && cp config.example.toml ~/.ilias-sync/config.toml
 1. **Edit `~/.ilias-sync/config.toml`.** Set `username` to your KIT account (`uxxxx`).
    The 7 courses and the folder are already filled in.
 2. **Get a TOTP setup key.** On KIT's token management page (my.scc.kit.edu, *Token
-   management*), add a new TOTP token. When it shows the QR code, also copy the text key
-   under it. Scan the QR code with your authenticator app as usual, so both produce the
-   same codes.
+   management*), add a new **Smartphone Token** (TOTP). When it shows the QR code, also copy
+   the text key under it. Scan the QR code with your authenticator app as usual (the
+   iOS/macOS Passwords app works too), so both produce the same 6-digit codes. If you only
+   have an `otpauth://totp/...?secret=...` link, paste the whole link; `setup` takes the
+   secret out of it. Treat the key like a password: it only goes into `setup`.
 3. **Store your credentials:** `.venv/bin/ilias-sync setup` asks for your KIT password and
-   that key, and saves both to the Keychain.
-4. **Find your courses:** `.venv/bin/ilias-sync discover --write`. Courses must be on your
-   ILIAS dashboard (favourites). If one is not found, set its `title` to part of its ILIAS
-   name, or its `id` by hand.
+   that key, and saves both to the Keychain (service `ilias-sync`). Nothing is written to disk.
+4. **Find your courses:** `.venv/bin/ilias-sync discover --write`. It reads *My Courses and
+   Groups* and the dashboard and writes each course's ILIAS id into the config. If one is
+   not found, set its `title` to part of its ILIAS name, or its `id` by hand (the number in
+   the course's permanent link).
 5. **Adopt files you already have** (once per course that has some):
-   `.venv/bin/ilias-sync adopt "Algorithms II"`. It downloads the course once to compare
-   byte by byte, shows what it will pair and move, and asks before changing anything.
-6. **First sync:** `.venv/bin/ilias-sync run`.
-7. **Schedule it:** `.venv/bin/ilias-sync schedule on`.
+   `.venv/bin/ilias-sync adopt "Algorithms II"`. It downloads the course once to compare,
+   shows what it will pair and move under their final names, and asks before changing anything.
+6. **First sync:** `.venv/bin/ilias-sync run`. Check the folders. If a course is sorted
+   wrong, adjust it (see below), then `rebuild --course NAME` and `run` again.
+7. **Allow background access to the Desktop** (next section), then
+   **schedule it:** `.venv/bin/ilias-sync schedule on`, and check with
+   `.venv/bin/ilias-sync status`.
 
 ### Allow background access to the Desktop
 
@@ -73,8 +79,12 @@ Python access once: *System Settings > Privacy & Security > Full Disk Access*, c
 press ⌘⇧G and paste the path printed by
 
 ```sh
-python3 -c "import os,sys; print(os.path.realpath('$(pwd)/.venv/bin/python'))"
+cd ~/Code/kit-ilias-sync && python3 -c "import os; print(os.path.realpath('.venv/bin/python'))"
 ```
+
+Make sure its toggle is on. To test a background run right away:
+`launchctl kickstart gui/$(id -u)/de.kit.ilias-sync`. It waits a random 0 to 15 minutes,
+then `tail ~/.ilias-sync/logs/ilias-sync.log` shows the result.
 
 Without this, scheduled runs fail with a "macOS blocked access" message in the log.
 
