@@ -30,8 +30,8 @@ scheduled setup needs on top.
 |---|---|
 | **Login** | KIT Shibboleth SSO through PFERD. The password and the TOTP secret live in the macOS Keychain; the 6-digit 2FA code is generated on the fly. A run never prompts, so it never hangs. |
 | **Only your courses** | A fixed list in `config.toml`. `discover` finds their ILIAS ids on your dashboard. |
-| **Only slides, sheets, solutions** | Folders like *Vorlesung / Folien / Slides* go to `Lectures/`; *Übung / Blatt / Tutorium / Lösung* go to `Exercises/`. Everything else (literature, organisational files, videos, forums, links) is skipped. |
-| **Readable names** | `Lec_NN_Topic.pdf`, `Exercise_Sheet_NN_Topic.pdf`, `Exercise_Sheet_NN_Solutions.pdf`. Number from the ILIAS name or folder, topic from the ILIAS title or, if that has none, from the PDF's title or first line. |
+| **Only slides, sheets, solutions** | Every course stores things differently, so each file is sorted by its own path and name: anything under an *Übung / Exercise / Blatt / Tutorium / Lösung* folder or with such a name goes to `Exercises/` (old exams too); *Vorlesung / Lecture / Folien / Slides*, numbered topic folders (`01B. Machine Learning 101/`) and any other PDF go to `Lectures/`. Skipped: your own submissions and feedback, folders of a previous term (`winter term 2025-2026`, `WS 25/26`), web pages, videos, forums, links. |
+| **Readable names** | `Lec_NN_Topic.pdf`, `Lec_04_Dynamics_Annotated.pdf`, `Exercise_Sheet_NN_Topic.pdf`, `Exercise_Sheet_NN_Solutions.pdf`, `Exercise_NN_Topic.pdf` (tutorial slides), `Exercise_Sheet_NN_<file>.py` (code and data for a sheet). Number and topic come from a numbered folder or the file name (years like 2026 or WS2627 never count), else from the PDF's title or first line. |
 | **Incremental** | Unchanged files are never downloaded again, even after renaming. |
 | **Re-uploads** | When a lecturer replaces a file, the new version is downloaded and the old one kept in `.versions/` (an APFS clone, so it costs no space until it differs). |
 | **Your own files** | Notes and files you added are never touched or deleted. Files you downloaded before can be *adopted* so they are not downloaded twice. |
@@ -86,6 +86,7 @@ Without this, scheduled runs fail with a "macOS blocked access" message in the l
 | `ilias-sync status` | Credentials, course ids, files tracked, last runs |
 | `ilias-sync discover [--write]` | List dashboard courses and match them to the config |
 | `ilias-sync adopt COURSE [-y]` | Pair existing files with their ILIAS items |
+| `ilias-sync rebuild [--course NAME] [-y]` | Lists, then deletes, the files the tool downloaded, so the next `run` fetches them again with the current sorting and names. Adopted files, your own files and `.versions` stay. |
 | `ilias-sync setup` | Store or replace password and TOTP key |
 | `ilias-sync schedule on/off` | Install or remove the launchd job |
 | `-v` | Show PFERD's detailed output (put before the command) |
@@ -101,6 +102,7 @@ Every course can override the defaults in `config.toml`:
 name = "Robotics I"
 title = "Robotics I"
 lecture_keywords = ["vorlesung", "kapitel"]      # this course calls its slides "Kapitel"
+skip_keywords = ["Probeklausur"]                 # never download anything with this in its path
 extra_rules = """
 Organisatorisches --> !
 "Zusatzmaterial/Folien" --> Lectures
@@ -108,7 +110,8 @@ Organisatorisches --> !
 ```
 
 `extra_rules` use [PFERD's transform syntax](https://github.com/Garmelon/PFERD/blob/master/CONFIG.md#transformation-rules)
-and are tried before the built-in rules.
+and are tried before the built-in rules. After changing any of these, run
+`ilias-sync rebuild --course "Robotics I"` and then `ilias-sync run` to re-sort what is already there.
 
 ## How it fits together
 

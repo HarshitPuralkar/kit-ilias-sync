@@ -9,7 +9,7 @@ import shutil
 import sys
 import time
 
-from . import __version__, adopt, auth, paths, pferd_bridge, schedule
+from . import __version__, adopt, auth, paths, pferd_bridge, rebuild, schedule
 from .config import ConfigError, load, set_course_id
 from .lock import AlreadyRunning, RunLock
 from .state import State
@@ -123,6 +123,36 @@ def cmd_adopt(args) -> int:
     return 0
 
 
+def cmd_rebuild(args) -> int:
+    cfg = load()
+    courses = [cfg.course(n) for n in args.course] if args.course else cfg.courses
+    try:
+        with RunLock(paths.lock_path()):
+            state = State(paths.state_path())
+            try:
+                plans = [rebuild.plan(cfg, state, c) for c in courses]
+                plans = [p for p in plans if p.delete or p.missing]
+                if not plans:
+                    print("Nothing to rebuild: no downloaded files are tracked.")
+                    return 0
+                for p in plans:
+                    print(rebuild.format_plan(p) + "\n")
+                total = sum(len(p.delete) for p in plans)
+                print("Adopted files, your own files and .versions are not touched.")
+                if not _yes(f"Delete these {total} files so the next run downloads them again?", args.yes):
+                    print("Nothing changed.")
+                    return 0
+                for p in plans:
+                    rebuild.apply(cfg, state, p)
+            finally:
+                state.close()
+    except AlreadyRunning as e:
+        print(f"{e}. Try again when it has finished.")
+        return 1
+    print("Done. Now run `ilias-sync run` to download them with the new names.")
+    return 0
+
+
 def cmd_run(args) -> int:
     cfg = load()
     if args.scheduled and cfg.schedule.jitter_minutes:
@@ -198,6 +228,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("run", help="sync now")
     p.add_argument("--course", action="append", help="only this course (repeatable)")
     p.add_argument("--scheduled", action="store_true", help=argparse.SUPPRESS)
+    p = sub.add_parser("rebuild", help="delete downloaded files so the next run fetches them again")
+    p.add_argument("--course", action="append", help="only this course (repeatable)")
+    p.add_argument("-y", "--yes", action="store_true", help="delete without asking")
     sub.add_parser("status", help="show setup, courses and recent runs")
     p = sub.add_parser("schedule", help="install or remove the launchd schedule")
     p.add_argument("action", choices=["on", "off"])
@@ -208,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         "setup": cmd_setup,
         "discover": cmd_discover,
         "adopt": cmd_adopt,
+        "rebuild": cmd_rebuild,
         "run": cmd_run,
         "status": cmd_status,
         "schedule": cmd_schedule,

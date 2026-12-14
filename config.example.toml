@@ -25,6 +25,7 @@ jitter_minutes = 15
 #   name   folder name under `root`
 #   title  part of the course's ILIAS title, used by `discover` to find its id
 #   id     ILIAS ref id (the number in crs_<id> in the course's permanent link)
+#   skip_keywords  optional words; files or folders containing one are never downloaded
 #   extra_rules  optional PFERD transform rules tried before the built-in ones, e.g.
 #                extra_rules = """
 #                Organisatorisches --> !

@@ -50,6 +50,7 @@ class Course:
     lecture_keywords: list[str]
     exercise_keywords: list[str]
     extra_rules: str = ""  # raw PFERD transform rules, tried before the generated ones
+    skip_keywords: list[str] = field(default_factory=list)  # names to never download
 
     def folder(self, root: Path) -> Path:
         return root / self.name
@@ -145,6 +146,9 @@ def parse(data: dict, path: Path | None = None) -> Config:
                     c.get("exercise_keywords", exercise_default), f"{where}.exercise_keywords"
                 ),
                 extra_rules=extra,
+                skip_keywords=_str_list(c.get("skip_keywords", []), f"{where}.skip_keywords")
+                if c.get("skip_keywords")
+                else [],
             )
         )
 

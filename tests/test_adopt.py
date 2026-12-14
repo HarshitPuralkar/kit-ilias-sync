@@ -26,8 +26,9 @@ def test_plan_and_apply(tmp_path, course):
     assert by_ilias["Vorlesung/Vorlesung 3.pdf"].target == "Lectures/Lec_03_Shortest_Path_Algorithms.pdf"
     assert not by_ilias["Übungen/Blatt 1/Lösung.pdf"].moves  # already in Exercises/
     assert [(n.ilias_path, n.lands_at) for n in plan.ilias_only] == [
-        ("Vorlesung/Vorlesung 7.pdf", "Lectures/Lec_07.pdf")
-    ]  # paper.pdf would be skipped anyway
+        ("Literatur/paper.pdf", "Lectures/Paper.pdf"),  # any PDF counts as lecture material
+        ("Vorlesung/Vorlesung 7.pdf", "Lectures/Lec_07.pdf"),
+    ]
     assert plan.local_only == ["my notes.txt"]
 
     course.name = "Algorithms II"

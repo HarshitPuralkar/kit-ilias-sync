@@ -42,6 +42,9 @@ def test_sorting_renaming_and_rerun(tmp_path, monkeypatch):
             "Übungen/Blatt 2/Lösung.pdf": b"sol2",
             "Literatur/paper.pdf": b"paper",
             "Organisatorisches.txt": b"org",
+            "Übungen/Blatt 1/feedback.md": b"your mark",
+            "Übungen/Blatt 1/Submission/mine.pdf": b"mine",
+            "Vorlesung (WS 2025-2026)/Vorlesung 03.pdf": b"last year",
         },
     )
     cfg = parse({"root": str(tmp_path / "SM"), "username": "u", "notify": False,
@@ -56,8 +59,9 @@ def test_sorting_renaming_and_rerun(tmp_path, monkeypatch):
         "Exercises/Exercise_Sheet_01_Solutions.pdf",
         "Exercises/Exercise_Sheet_02_Solutions.pdf",
         "Lectures/Lec_03_Shortest_Paths.pdf",
+        "Lectures/Paper.pdf",
     ]
-    assert s1.added == 3
+    assert s1.added == 4
 
     # Second run: nothing new, nothing downloaded again despite the renames.
     s2 = sync.run_sync(cfg, state)
@@ -78,3 +82,15 @@ def test_sorting_renaming_and_rerun(tmp_path, monkeypatch):
     assert (course / "Lectures/Lec_03_Shortest_Paths.pdf").read_bytes() == b"lec3 v2"
     (old,) = (course / "Lectures/.versions").iterdir()
     assert old.read_bytes() == b"lec3"
+
+    # Rebuild: downloaded files go (adopted ones would stay), the next run fetches them again.
+    from ilias_sync import rebuild
+
+    plan = rebuild.plan(cfg, state, cfg.courses[0])
+    assert "Lectures/Lec_03_Shortest_Paths.pdf" in plan.delete
+    rebuild.apply(cfg, state, plan)
+    assert not (course / "Lectures/Lec_03_Shortest_Paths.pdf").exists()
+    assert (course / "Lectures/.versions").exists()  # history is kept
+    s5 = sync.run_sync(cfg, state)
+    assert s5.added == 5
+    assert (course / "Lectures/Lec_03_Shortest_Paths.pdf").read_bytes() == b"lec3 v2"

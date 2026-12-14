@@ -68,7 +68,7 @@ def test_two_runs(tmp_path, monkeypatch):
 
     s2 = sync.run_sync(cfg, state)
     # The second run's rules map the old ILIAS name onto the renamed file ...
-    assert '"Exercises/Blatt 3/Lösung.pdf" -exact-> "Exercises/Exercise_Sheet_03_Solutions.pdf"' in transforms[1]
+    assert '"Blatt 3/Lösung.pdf" -exact-> "Exercises/Exercise_Sheet_03_Solutions.pdf"' in transforms[1]
     # ... and an updated file keeps its old copy.
     assert s2.headline() == "1 updated in Algorithms II"
     versions = list((course / "Lectures/.versions").iterdir())

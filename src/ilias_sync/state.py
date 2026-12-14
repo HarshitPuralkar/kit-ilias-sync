@@ -152,3 +152,16 @@ class State:
             "SELECT sorted_path, local_path FROM renames WHERE course=? ORDER BY sorted_path", (course,)
         ).fetchall()
         return [Rename(*r) for r in rows]
+
+    # rebuild
+    def downloaded_files(self, course: str) -> list[str]:
+        rows = self.db.execute(
+            "SELECT local_path FROM files WHERE course=? AND source='downloaded' ORDER BY local_path", (course,)
+        ).fetchall()
+        return [r[0] for r in rows]
+
+    def forget_downloads(self, course: str) -> None:
+        """Forget every file the tool downloaded for `course` (adopted files are kept)."""
+        with self.tx() as db:
+            db.execute("DELETE FROM files WHERE course=? AND source='downloaded'", (course,))
+            db.execute("DELETE FROM renames WHERE course=?", (course,))
