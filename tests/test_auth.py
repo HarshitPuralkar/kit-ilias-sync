@@ -50,3 +50,11 @@ def test_registered_with_pferd():
 
     auth.register()
     assert auth.AUTH_TYPE in AUTHENTICATORS and auth.PASSWORD_AUTH_TYPE in AUTHENTICATORS
+
+
+def test_otpauth_link_is_accepted():
+    from ilias_sync import auth as a
+
+    key = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+    link = f"otpauth://totp/KIT:uxxxx?secret={key.lower()}&issuer=KIT&period=30"
+    assert a.normalize_secret(link) == key

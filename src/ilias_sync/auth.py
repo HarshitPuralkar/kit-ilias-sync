@@ -31,7 +31,16 @@ def has_password(username: str) -> bool:
 
 
 def normalize_secret(secret: str) -> str:
-    """Accept the setup key as shown by KIT (spaces, lower case) and check it is valid base32."""
+    """Accept the setup key as shown by KIT (spaces, lower case) or a whole otpauth:// link,
+    and check it is valid base32."""
+    secret = secret.strip()
+    if secret.lower().startswith("otpauth://"):
+        from urllib.parse import parse_qs, urlparse
+
+        found = parse_qs(urlparse(secret).query).get("secret")
+        if not found:
+            raise ValueError("That otpauth:// link has no secret= part")
+        secret = found[0]
     cleaned = secret.replace(" ", "").replace("-", "").upper()
     try:
         pyotp.TOTP(cleaned).now()
