@@ -87,6 +87,12 @@ def _is_course_abbrev(word: str, course_name: str) -> bool:
     return word.lower().startswith(first[:4].lower())
 
 
+_NOT_A_TOPIC = re.compile(
+    r"(?i)karlsruhe|\bkit\b|institut|fakult|faculty|department|lehrstuhl|universit|prof\.|dr\.|"
+    r"www\.|https?:|@|winter|summer|semester|\b(?:ws|ss)\s*\d"
+)
+
+
 def pdf_topic(path: Path) -> str:
     """Topic from the PDF: Title metadata, else the first meaningful line of page 1."""
     try:
@@ -99,6 +105,8 @@ def pdf_topic(path: Path) -> str:
         text = reader.pages[0].extract_text() or "" if reader.pages else ""
         for line in text.splitlines():
             line = line.strip()
+            if _NOT_A_TOPIC.search(line):
+                continue  # university / institute / lecturer header lines
             if len(re.sub(r"[^A-Za-zÄÖÜäöüß]", "", line)) >= 4:
                 return line
     except Exception as e:  # unreadable or encrypted PDFs simply keep their ILIAS name
@@ -130,7 +138,7 @@ def nice_name(sorted_path: PurePath, course_name: str = "", local_file: Path | N
     kind = kind_of(sorted_path)
 
     topic = clean_topic(stem, course_name)
-    if not topic and kind in {"lecture", "sheet"} and local_file is not None and suffix == ".pdf":
+    if not topic and kind == "lecture" and local_file is not None and suffix == ".pdf":
         topic = clean_topic(pdf_topic(local_file), course_name)
 
     if number is None:

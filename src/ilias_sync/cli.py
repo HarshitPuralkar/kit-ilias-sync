@@ -107,7 +107,9 @@ def cmd_adopt(args) -> int:
     print(f"Downloading {course.name} once into a staging folder to compare files ...")
     staging = adopt.stage_course(cfg, course, verbose=args.verbose)
     try:
-        p = adopt.plan(course, adopt.index_folder(staging), adopt.index_folder(course.folder(cfg.root)))
+        p = adopt.plan(
+            course, adopt.index_folder(staging), adopt.index_folder(course.folder(cfg.root)), staging
+        )
         print(adopt.format_plan(p))
         if not p.pairs:
             return 0
